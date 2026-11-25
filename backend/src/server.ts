@@ -108,7 +108,7 @@ async function startServer() {
             console.error("Email worker failed:", error);
         });
 
-        app.listen(PORT, "127.0.0.1", () => {
+       app.listen(PORT, process.env.HOST || "127.0.0.1", () => {
             console.log(`Server running on port ${PORT}`);
             console.log("Frontend hosting enabled");
             console.log("Google authentication enabled");
