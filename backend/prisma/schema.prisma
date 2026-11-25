@@ -1,0 +1,100 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum EmailStatus {
+  SCHEDULED
+  PROCESSING
+  SENT
+  FAILED
+}
+
+model User {
+  id        String   @id @default(uuid())
+  googleId  String   @unique
+  name      String
+  email     String   @unique
+  avatar    String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  senders          Sender[]
+  campaigns        Campaign[]
+  slackIntegration SlackIntegration?
+}
+
+model Sender {
+  id           String   @id @default(uuid())
+  userId       String
+  name         String
+  email        String
+  smtpHost     String
+  smtpPort     Int
+  smtpUser     String
+  smtpPassword String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  user   User    @relation(fields: [userId], references: [id])
+  emails Email[]
+
+  @@unique([userId, email])
+}
+
+model Campaign {
+  id          String   @id @default(uuid())
+  userId      String
+  subject     String
+  body        String
+  startTime   DateTime
+  delayMs     Int
+  hourlyLimit Int
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  user   User    @relation(fields: [userId], references: [id])
+  emails Email[]
+}
+
+model Email {
+  id           String      @id @default(uuid())
+  campaignId   String
+  senderId     String
+  recipient    String
+  scheduledAt  DateTime
+  sentAt       DateTime?
+  status       EmailStatus @default(SCHEDULED)
+  jobId        String      @unique
+  messageId    String?
+  errorMessage String?
+  attempts     Int         @default(0)
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+
+  campaign Campaign @relation(fields: [campaignId], references: [id])
+  sender   Sender   @relation(fields: [senderId], references: [id])
+
+  @@index([status, scheduledAt])
+  @@index([senderId, status])
+  @@index([campaignId])
+}
+
+model SlackIntegration {
+  id          String   @id @default(uuid())
+  userId      String   @unique
+  teamId      String?
+  teamName    String?
+  channelId   String?
+  accessToken String?
+  webhookUrl  String?
+  isConnected Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id])
+}

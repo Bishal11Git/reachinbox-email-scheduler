@@ -1,0 +1,28 @@
+# AI tool configuration
+.agents/
+.claude/
+.windsurf/
+skills-lock.json
+
+# Dependencies
+node_modules/
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Build files
+dist/
+build/
+.next/
+
+# Generated Prisma client
+backend/src/generated/
+
+# Logs
+*.log
+
+# Operating system files
+.DS_Store
+Thumbs.db
